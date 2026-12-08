@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+*.local
+*.tsbuildinfo
+.vercel
+.DS_Store
+Thumbs.db
+# Added by code-review-graph
+.code-review-graph/
