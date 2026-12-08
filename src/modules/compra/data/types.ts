@@ -1,26 +1,8 @@
 import type { Person } from '@/core/lib/person';
+import type { CategoryId } from '@/core/lib/categories';
 
-/** Pasillos del súper, en el orden en que se muestran en la lista. */
-export const CATEGORIES = [
-  { id: 'fruta', label: 'Fruta y verdura' },
-  { id: 'carne', label: 'Carne y pescado' },
-  { id: 'lacteos', label: 'Lácteos y huevos' },
-  { id: 'pan', label: 'Panadería' },
-  { id: 'despensa', label: 'Despensa' },
-  { id: 'congelados', label: 'Congelados' },
-  { id: 'bebidas', label: 'Bebidas' },
-  { id: 'limpieza', label: 'Limpieza' },
-  { id: 'higiene', label: 'Higiene' },
-  { id: 'otros', label: 'Otros' },
-] as const;
-
-export type CategoryId = (typeof CATEGORIES)[number]['id'];
-
-export const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<CategoryId, string>;
-
-export function isCategory(v: unknown): v is CategoryId {
-  return CATEGORIES.some((c) => c.id === v);
-}
+// Pasillos del súper: compartidos con Productos (core/lib/categories.ts).
+export { CATEGORIES, CATEGORY_LABEL, isCategory, type CategoryId } from '@/core/lib/categories';
 
 /** Un producto de la lista de la compra. */
 export interface ShoppingItem {

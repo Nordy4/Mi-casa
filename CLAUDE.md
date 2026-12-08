@@ -2,8 +2,8 @@
 
 PWA personal para gestionar el hogar (uso en Android, una mano, modo oscuro), compartida por dos
 personas. Misma infraestructura que **Mis gestiones** ("Mi Vida"): un **hub de módulos**, una tarjeta
-en el inicio por módulo. Módulos: **Lista de la compra** (`compra`), **Facturas y mantenimiento**
-(`hogar`) y **Wishlist** (`wishlist`).
+en el inicio por módulo. Módulos: **Lista de la compra** (`compra`), **Productos** (`productos`), **Facturas y
+mantenimiento** (`hogar`) y **Wishlist** (`wishlist`).
 Idioma de la UI y de los comentarios: **español**.
 
 ## Stack
@@ -46,7 +46,7 @@ src/
 │  └─ lib/               ids, format (centsToInput…), links, shareTarget, moduleTasks, person
 ├─ pages/                Panel, Ajustes (+ "¿Quién usa este dispositivo?"), barra lateral
 └─ modules/
-   ├─ registry.ts        orden: compra, hogar, wishlist
+   ├─ registry.ts        orden: compra, productos, hogar, wishlist
    └─ <id>/              index.ts, routes.tsx, screens/, components/, data/, lib/
 ```
 
@@ -90,6 +90,20 @@ Los usuarios se crean a mano en el panel (Authentication → Users): no hay regi
 - Lista por pasillos (orden de `CATEGORIES`); el círculo lo pasa a "En el carro"; tocar el nombre
   edita (nombre, cantidad, pasillo, quitar). Papelera de la cabecera = vaciar el carro.
   "Añadir rápido" = habituales que no están en la lista.
+
+### Módulo Productos (`productos`)
+
+- Pestañas (`ProductosTabs`): **Productos** (`/productos`) y **Dónde comprar**
+  (`/productos/recomendaciones`); ficha `/productos/producto/:id` (`paths.ts`).
+- Tablas: `productos_stores` (supermercados que añade el usuario, `order`, borrar = archivar),
+  `productos_products` (`name`, `category` de `core/lib/categories.ts`, `format`, `preferredStoreId`,
+  `note`, `archivedAt`) y `productos_prices` (id fijo `<productId>:<storeId>`, `priceCents`).
+- **Recomendación** (`lib/recommend.ts`, petición del usuario): si el producto tiene supermercado
+  **preferido** (★ en la ficha), sale en ese aunque no sea el más barato (y se indica dónde es más
+  barato); si no, en el más barato (empate: orden de supermercados). Sin precios → "Sin precios".
+- Supermercados: icono de tienda en la cabecera (`StoresSheet`: añadir, renombrar, ordenar, borrar;
+  borrar quita la preferencia de sus productos). Al crear un producto se abre su ficha para los precios.
+- Las categorías viven en `core/lib/categories.ts` (compartidas con Lista de la compra).
 
 ### Módulo Facturas y mantenimiento (`hogar`)
 

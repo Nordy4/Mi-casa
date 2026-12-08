@@ -3,6 +3,8 @@
 PWA para gestionar el hogar entre dos (Goyo y Bebe). Módulos:
 
 - **Lista de la compra** — por pasillos, con productos habituales y "al carro".
+- **Productos** — precio de cada producto en cada supermercado y recomendación de dónde comprarlo
+  (el más barato o tu supermercado preferido).
 - **Facturas y mantenimiento** — facturas de suministros (luz, agua, internet…) y tareas periódicas
   de la casa con aviso cuando toca.
 - **Wishlist** — lo que queremos comprar para la casa (enlace, foto, precio, estancia, prioridad).
