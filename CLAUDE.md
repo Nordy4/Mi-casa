@@ -88,7 +88,9 @@ Los usuarios se crean a mano en el panel (Authentication → Users): no hay regi
   categoría (pasillo) se recuerda del habitual o se deduce por palabras clave (`lib/guess.ts`).
   Si ya está pendiente no se duplica. Mientras escribes salen sugerencias de habituales.
 - Lista por pasillos (orden de `CATEGORIES`); el círculo lo pasa a "En el carro"; tocar el nombre
-  edita (nombre, cantidad, pasillo, quitar). Papelera de la cabecera = vaciar el carro.
+  edita (nombre, cantidad, pasillo, quitar). **Carrito de la cabecera** (petición del usuario): vacío
+  = marca toda la lista (`checkAll`); en cuanto hay algo marcado se ve lleno (verde, acento) y al pulsarlo
+  quita de la lista lo marcado (`clearChecked`, sin confirmación). Se desmarca con el círculo.
   "Añadir rápido" = habituales que no están en la lista.
 
 ### Módulo Productos (`productos`)

@@ -13,6 +13,8 @@ export interface CompraRepository {
   updateItem(id: string, input: ShoppingItemInput): Promise<void>;
   toggleItem(id: string): Promise<void>;
   deleteItem(id: string): Promise<void>;
+  /** Marca toda la lista como "en el carro". */
+  checkAll(): Promise<void>;
   /** Borra de la lista todo lo que ya está en el carro. */
   clearChecked(): Promise<void>;
 

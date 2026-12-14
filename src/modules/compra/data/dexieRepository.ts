@@ -71,6 +71,14 @@ export const dexieCompraRepository: CompraRepository = {
     await items().delete(id);
   },
 
+  async checkAll() {
+    const now = nowIso();
+    const ids = (await items().toArray()).filter((i) => !i.checked).map((i) => i.id);
+    await db.transaction('rw', items(), async () => {
+      for (const id of ids) await items().update(id, { checked: true, updatedAt: now });
+    });
+  },
+
   async clearChecked() {
     const done = (await items().toArray()).filter((i) => i.checked).map((i) => i.id);
     await items().bulkDelete(done);

@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Check, Plus, ShoppingCart, Trash2, X } from 'lucide-react';
+import { Check, Plus, ShoppingCart, X } from 'lucide-react';
 import { Screen } from '@/core/components/Screen';
 import { IconButton } from '@/core/components/Button';
 import { EmptyState } from '@/core/components/EmptyState';
-import { ConfirmSheet } from '@/core/components/Sheet';
 import { PersonDot } from '@/core/components/Person';
 import { useDevicePerson } from '@/core/lib/person';
 import { compraRepo, useFrequentItems, useShoppingItems } from '../data/hooks';
@@ -19,6 +18,27 @@ function splitQuantity(text: string): { name: string; quantity: string } {
   const back = /^(.+?)\s+x\s?(\d+)$/i.exec(t);
   if (back) return { name: back[1], quantity: back[2] };
   return { name: t, quantity: '' };
+}
+
+/** Carrito lleno: mismo dibujo que `ShoppingCart` de lucide con la cesta rellena. */
+function FullCartIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M5.12 7h16.31l-1.65 7.43a2 2 0 0 1-1.95 1.57H8.71a2 2 0 0 1-2-1.58Z" fill="currentColor" />
+      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+    </svg>
+  );
 }
 
 function ItemRow({ item, onToggle, onEdit }: { item: ShoppingItem; onToggle: () => void; onEdit: () => void }) {
@@ -56,7 +76,6 @@ export function ShoppingListScreen() {
   const person = useDevicePerson();
   const [text, setText] = useState('');
   const [editing, setEditing] = useState<ShoppingItem | null>(null);
-  const [confirmClear, setConfirmClear] = useState(false);
 
   const pending = (items ?? []).filter((i) => !i.checked);
   const checked = (items ?? []).filter((i) => i.checked);
@@ -91,11 +110,22 @@ export function ShoppingListScreen() {
       subtitle={items ? `${pending.length} pendiente${pending.length === 1 ? '' : 's'}` : undefined}
       backTo="/"
       actions={
-        checked.length > 0 && (
-          <IconButton label="Vaciar lo que ya está en el carro" onClick={() => setConfirmClear(true)}>
-            <Trash2 className="size-5" />
+        // Carrito vacío → marca toda la lista; carrito lleno (hay algo marcado) → borra lo marcado.
+        items &&
+        items.length > 0 &&
+        (checked.length > 0 ? (
+          <IconButton
+            label={`Quitar de la lista los ${checked.length} productos marcados`}
+            onClick={() => void compraRepo.clearChecked()}
+            className="text-accent!"
+          >
+            <FullCartIcon className="size-6" />
           </IconButton>
-        )
+        ) : (
+          <IconButton label="Marcar todos los productos" onClick={() => void compraRepo.checkAll()}>
+            <ShoppingCart className="size-6" />
+          </IconButton>
+        ))
       }
       footer={
         <div className="space-y-1.5">
@@ -207,14 +237,6 @@ export function ShoppingListScreen() {
           setEditing(null);
         }}
         onClose={() => setEditing(null)}
-      />
-      <ConfirmSheet
-        open={confirmClear}
-        title="¿Vaciar el carro?"
-        message={`Se quitan de la lista los ${checked.length} productos ya marcados. Seguirán en "Añadir rápido".`}
-        confirmLabel="Vaciar"
-        onConfirm={() => void compraRepo.clearChecked()}
-        onClose={() => setConfirmClear(false)}
       />
     </Screen>
   );
