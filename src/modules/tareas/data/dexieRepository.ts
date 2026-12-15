@@ -38,8 +38,13 @@ export const dexieTareasRepository: TareasRepository = {
     await tasks().delete(id);
   },
 
-  async restoreTask(task) {
-    await tasks().put({ ...task, updatedAt: nowIso() });
+  async deleteTasks(ids) {
+    await tasks().bulkDelete(ids);
+  },
+
+  async restoreTasks(list) {
+    const now = nowIso();
+    await tasks().bulkPut(list.map((t) => ({ ...t, updatedAt: now })));
   },
 
   async exportAll() {

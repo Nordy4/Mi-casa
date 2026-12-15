@@ -98,9 +98,10 @@ Los usuarios se crean a mano en el panel (Authentication → Users): no hay regi
 - Ruta `/tareas`. Tabla `tareas_tasks`: `title`, `note`, `assignee` (`me`/`partner`/`both`),
   `addedBy`, `urgent`, `dueDate` (o null). Solo hay pendientes.
 - Barra inferior para añadir rápido (para "Los dos", o para la persona del filtro activo); el botón
-  de ajustes abre `TaskSheet` con detalles. Tocar una tarea la edita. **El círculo = hecha y se
-  borra** (petición del usuario: sin historial ni pestaña de hechas), con un aviso "Deshacer" de
-  5 s (`restoreTask`). Filtro "Para Goyo/Bebe" (incluye las de los dos). Orden (`lib/order.ts`):
+  de ajustes abre `TaskSheet` con detalles. Tocar una tarea la edita. **El círculo la marca como
+  hecha** (selección local, no se sincroniza) y aparece una **papelera arriba a la derecha** que
+  borra todas las marcadas (`deleteTasks`; petición del usuario: sin historial ni pestaña de hechas),
+  con un aviso "Deshacer" de 5 s (`restoreTasks`). Filtro "Para Goyo/Bebe" (incluye las de los dos). Orden (`lib/order.ts`):
   vencidas, urgentes, por fecha límite, más nuevas.
 - Barra lateral: vencidas (ámbar) o número de pendientes. Distinto de las tareas **periódicas**
   de mantenimiento, que viven en `hogar`.

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Check, ListChecks, Plus, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ListChecks, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { Screen } from '@/core/components/Screen';
 import { IconButton } from '@/core/components/Button';
 import { EmptyState } from '@/core/components/EmptyState';
@@ -13,22 +13,38 @@ import type { Task } from '../data/types';
 import { isOverdue, sortPending } from '../lib/order';
 import { TaskSheet } from '../components/TaskSheet';
 
-function TaskRow({ task, onDone, onEdit }: { task: Task; onDone: () => void; onEdit: () => void }) {
+function TaskRow({
+  task,
+  selected,
+  onToggle,
+  onEdit,
+}: {
+  task: Task;
+  selected: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+}) {
   const overdue = isOverdue(task);
   return (
     <li className="flex items-center gap-1">
       <button
         type="button"
-        aria-label={`Hecha (se borra): ${task.title}`}
-        onClick={onDone}
-        className="group grid size-11 shrink-0 place-items-center"
+        role="checkbox"
+        aria-checked={selected}
+        aria-label={`Marcar como hecha: ${task.title}`}
+        onClick={onToggle}
+        className="grid size-11 shrink-0 place-items-center"
       >
-        <span className="grid size-6 place-items-center rounded-full border-2 border-muted/60 text-transparent group-active:border-accent group-active:bg-accent group-active:text-accent-ink">
+        <span
+          className={`grid size-6 place-items-center rounded-full border-2 ${
+            selected ? 'border-accent bg-accent text-accent-ink' : 'border-muted/60 text-transparent'
+          }`}
+        >
           <Check className="size-4" strokeWidth={3} />
         </span>
       </button>
       <button type="button" onClick={onEdit} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center py-2 pr-2 text-left">
-        <span className="leading-snug">{task.title}</span>
+        <span className={`leading-snug ${selected ? 'text-muted line-through' : ''}`}>{task.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
           {task.assignee === 'both' ? <span>Los dos</span> : <PersonDot person={task.assignee} />}
           {task.urgent && <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300">Urgente</span>}
@@ -47,8 +63,9 @@ function TaskRow({ task, onDone, onEdit }: { task: Task; onDone: () => void; onE
 type Who = 'all' | Person;
 
 /**
- * Tareas de la casa: cualquiera de los dos apunta lo que hay que hacer. Al marcarla como hecha
- * se borra (con unos segundos para deshacer, por si fue sin querer).
+ * Tareas de la casa: cualquiera de los dos apunta lo que hay que hacer. El círculo marca la tarea
+ * como hecha (solo en este dispositivo); la papelera de la cabecera borra todas las marcadas
+ * (con unos segundos para deshacer, por si fue sin querer).
  */
 export function TareasScreen() {
   const tasks = useTareas();
@@ -58,7 +75,8 @@ export function TareasScreen() {
   const [adding, setAdding] = useState<string | null>(null);
   const [editing, setEditing] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
-  const [justDone, setJustDone] = useState<Task | null>(null);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [justDone, setJustDone] = useState<Task[] | null>(null);
 
   // El aviso de "Deshacer" desaparece solo.
   useEffect(() => {
@@ -67,7 +85,9 @@ export function TareasScreen() {
     return () => clearTimeout(timer);
   }, [justDone]);
 
-  const all = tasks ?? [];
+  const all = useMemo(() => tasks ?? [], [tasks]);
+  // Solo cuentan las marcadas que siguen existiendo (el otro móvil puede haber borrado alguna).
+  const selected = useMemo(() => all.filter((t) => selectedIds.has(t.id)), [all, selectedIds]);
   const shown = sortPending(all.filter((t) => who === 'all' || t.assignee === who || t.assignee === 'both'));
 
   const quickAdd = () => {
@@ -78,9 +98,19 @@ export function TareasScreen() {
     void tareasRepo.addTask({ title, note: '', assignee: who === 'all' ? 'both' : who, urgent: false, dueDate: null }, person);
   };
 
-  const complete = (t: Task) => {
-    setJustDone(t);
-    void tareasRepo.deleteTask(t.id);
+  const toggle = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const deleteSelected = () => {
+    if (selected.length === 0) return;
+    setJustDone(selected);
+    setSelectedIds(new Set());
+    void tareasRepo.deleteTasks(selected.map((t) => t.id));
   };
 
   return (
@@ -88,17 +118,37 @@ export function TareasScreen() {
       title="Tareas"
       subtitle={tasks ? `${all.length} pendiente${all.length === 1 ? '' : 's'}` : undefined}
       backTo="/"
+      actions={
+        selected.length > 0 && (
+          <IconButton
+            label={`Borrar ${selected.length === 1 ? 'la tarea marcada' : `las ${selected.length} tareas marcadas`}`}
+            onClick={deleteSelected}
+            className="relative text-accent!"
+          >
+            <Trash2 className="size-6" />
+            <span className="num absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs leading-5 font-semibold text-accent-ink">
+              {selected.length}
+            </span>
+          </IconButton>
+        )
+      }
       footer={
         <div className="space-y-1.5">
           {justDone && (
             <div role="status" className="flex items-center gap-2 rounded-2xl bg-surface-2 py-1 pr-1 pl-4 text-sm">
               <span className="min-w-0 flex-1 truncate">
-                Hecha: <span className="text-muted">{justDone.title}</span>
+                {justDone.length === 1 ? (
+                  <>
+                    Borrada: <span className="text-muted">{justDone[0].title}</span>
+                  </>
+                ) : (
+                  `${justDone.length} tareas borradas`
+                )}
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  void tareasRepo.restoreTask(justDone);
+                  void tareasRepo.restoreTasks(justDone);
                   setJustDone(null);
                 }}
                 className="h-11 shrink-0 rounded-xl px-3 font-semibold text-accent active:bg-border"
@@ -158,7 +208,13 @@ export function TareasScreen() {
       {shown.length > 0 && (
         <ul className="mt-2 divide-y divide-border/60">
           {shown.map((t) => (
-            <TaskRow key={t.id} task={t} onDone={() => complete(t)} onEdit={() => setEditing(t)} />
+            <TaskRow
+              key={t.id}
+              task={t}
+              selected={selectedIds.has(t.id)}
+              onToggle={() => toggle(t.id)}
+              onEdit={() => setEditing(t)}
+            />
           ))}
         </ul>
       )}
