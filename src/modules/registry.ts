@@ -3,6 +3,7 @@ import { compraModule } from './compra';
 import { wishlistModule } from './wishlist';
 import { hogarModule } from './hogar';
 import { productosModule } from './productos';
+import { tareasModule } from './tareas';
 
 /**
  * Registro central de módulos. El orden del array es el de las tarjetas del Panel y el de la
@@ -11,4 +12,4 @@ import { productosModule } from './productos';
  * Para añadir un módulo: crea src/modules/<id>/index.ts exportando un
  * ModuleDefinition y añádelo aquí. Ver CLAUDE.md → "Cómo añadir un módulo".
  */
-export const modules: ModuleDefinition[] = [compraModule, productosModule, hogarModule, wishlistModule];
+export const modules: ModuleDefinition[] = [compraModule, tareasModule, productosModule, hogarModule, wishlistModule];

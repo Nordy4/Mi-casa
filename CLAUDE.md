@@ -2,8 +2,8 @@
 
 PWA personal para gestionar el hogar (uso en Android, una mano, modo oscuro), compartida por dos
 personas. Misma infraestructura que **Mis gestiones** ("Mi Vida"): un **hub de módulos**, una tarjeta
-en el inicio por módulo. Módulos: **Lista de la compra** (`compra`), **Productos** (`productos`), **Facturas y
-mantenimiento** (`hogar`) y **Wishlist** (`wishlist`).
+en el inicio por módulo. Módulos: **Lista de la compra** (`compra`), **Tareas** (`tareas`), **Productos**
+(`productos`), **Facturas y mantenimiento** (`hogar`) y **Wishlist** (`wishlist`).
 Idioma de la UI y de los comentarios: **español**.
 
 ## Stack
@@ -46,7 +46,7 @@ src/
 │  └─ lib/               ids, format (centsToInput…), links, shareTarget, moduleTasks, person
 ├─ pages/                Panel, Ajustes (+ "¿Quién usa este dispositivo?"), barra lateral
 └─ modules/
-   ├─ registry.ts        orden: compra, productos, hogar, wishlist
+   ├─ registry.ts        orden: compra, tareas, productos, hogar, wishlist
    └─ <id>/              index.ts, routes.tsx, screens/, components/, data/, lib/
 ```
 
@@ -92,6 +92,18 @@ Los usuarios se crean a mano en el panel (Authentication → Users): no hay regi
   = marca toda la lista (`checkAll`); en cuanto hay algo marcado se ve lleno (verde, acento) y al pulsarlo
   quita de la lista lo marcado (`clearChecked`, sin confirmación). Se desmarca con el círculo.
   "Añadir rápido" = habituales que no están en la lista.
+
+### Módulo Tareas (`tareas`)
+
+- Ruta `/tareas`. Tabla `tareas_tasks`: `title`, `note`, `assignee` (`me`/`partner`/`both`),
+  `addedBy`, `urgent`, `dueDate` (o null). Solo hay pendientes.
+- Barra inferior para añadir rápido (para "Los dos", o para la persona del filtro activo); el botón
+  de ajustes abre `TaskSheet` con detalles. Tocar una tarea la edita. **El círculo = hecha y se
+  borra** (petición del usuario: sin historial ni pestaña de hechas), con un aviso "Deshacer" de
+  5 s (`restoreTask`). Filtro "Para Goyo/Bebe" (incluye las de los dos). Orden (`lib/order.ts`):
+  vencidas, urgentes, por fecha límite, más nuevas.
+- Barra lateral: vencidas (ámbar) o número de pendientes. Distinto de las tareas **periódicas**
+  de mantenimiento, que viven en `hogar`.
 
 ### Módulo Productos (`productos`)
 
