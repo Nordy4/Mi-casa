@@ -8,7 +8,7 @@ export type Person = 'me' | 'partner';
 
 export const PEOPLE: Person[] = ['me', 'partner'];
 
-export const PERSON_LABEL: Record<Person, string> = { me: 'Goyo', partner: 'Bebe' };
+export const PERSON_LABEL: Record<Person, string> = { me: 'Goyo', partner: 'Bebé' };
 
 /** Mismos valores que --color-me / --color-partner de index.css. */
 export const PERSON_COLOR: Record<Person, string> = { me: '#9d7bf5', partner: '#8ccbf7' };
