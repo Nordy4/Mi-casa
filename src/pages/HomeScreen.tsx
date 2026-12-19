@@ -3,8 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import type { ModuleDefinition } from '@/core/types';
 import { Screen } from '@/core/components/Screen';
 import { modules } from '@/modules/registry';
+import { PERSON_LABEL, useDevicePerson } from '@/core/lib/person';
 /** Nombre del usuario en el saludo (pedido por el usuario; en Gym sigue siendo "Goyo"). */
-const USER_NAME = 'Nordy';
 
 function greeting(hour: number): string {
   if (hour >= 6 && hour < 14) return 'Buenos días';
@@ -31,11 +31,12 @@ function FallbackCard({ m }: { m: ModuleDefinition }) {
 
 /** Panel de vida: una tarjeta por módulo con lo importante de hoy. */
 export function HomeScreen() {
+  const person = useDevicePerson();
   const now = new Date();
   const date = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <Screen title={`${greeting(now.getHours())}, ${USER_NAME}`} subtitle={date} wide>
+    <Screen title={`${greeting(now.getHours())}, ${PERSON_LABEL[person]}`} subtitle={date} wide>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] lg:gap-4">
         {modules.map((m) => {
           const Widget = m.widget;
