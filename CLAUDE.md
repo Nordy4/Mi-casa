@@ -17,7 +17,7 @@ Idioma de la UI y de los comentarios: **español**.
   Fuentes con @fontsource (offline): Inter (`font-sans`) y Space Grotesk (`font-display`, `num`).
 - Logo "Casa" (tejado + paredes + punto): mismo dibujo en `public/favicon.svg`,
   `core/components/AppLogo.tsx` y `scripts/generate-icons.ps1` (`npm run icons`). Si cambias uno, cambia los otros.
-- Barra lateral (`pages/AppShell.tsx` + `pages/ModuleNav.tsx`), Panel (`HomeScreen`, saludo a **Nordy**),
+- Barra lateral (`pages/AppShell.tsx` + `pages/ModuleNav.tsx`), Panel (`HomeScreen`, saluda a quien usa el dispositivo: **Goyo** o **Bebe**),
   React Router 8 con `createHashRouter`, `base: './'`.
 - IndexedDB con Dexie 4 + `dexie-react-hooks`, sincronizado con Supabase. PWA con `vite-plugin-pwa`.
 - Iconos: `lucide-react`.
