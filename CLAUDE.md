@@ -17,7 +17,7 @@ Idioma de la UI y de los comentarios: **español**.
   Fuentes con @fontsource (offline): Inter (`font-sans`) y Space Grotesk (`font-display`, `num`).
 - Logo "Casa" (tejado + paredes + punto): mismo dibujo en `public/favicon.svg`,
   `core/components/AppLogo.tsx` y `scripts/generate-icons.ps1` (`npm run icons`). Si cambias uno, cambia los otros.
-- Barra lateral (`pages/AppShell.tsx` + `pages/ModuleNav.tsx`), Panel (`HomeScreen`, saluda a quien usa el dispositivo: **Goyo** o **Bebe**),
+- Barra lateral (`pages/AppShell.tsx` + `pages/ModuleNav.tsx`), Panel (`HomeScreen`, saluda a quien usa el dispositivo: **Goyo** o **Bebé**),
   React Router 8 con `createHashRouter`, `base: './'`.
 - IndexedDB con Dexie 4 + `dexie-react-hooks`, sincronizado con Supabase. PWA con `vite-plugin-pwa`.
 - Iconos: `lucide-react`.
@@ -61,7 +61,7 @@ src/
 
 ### Dos personas (`core/lib/person.ts`)
 
-- `Person = 'me' | 'partner'`, en la UI **Goyo** y **Bebe** (`PERSON_LABEL`), colores `--color-me`
+- `Person = 'me' | 'partner'`, en la UI **Goyo** y **Bebé** (`PERSON_LABEL`), colores `--color-me`
   morado y `--color-partner` azul pastel. Siempre con nombre (`PersonDot`), nunca solo color.
 - **Quién usa este dispositivo**: `useDevicePerson()` (localStorage, no se sincroniza; se elige en
   Ajustes). Es el valor por defecto de "añadido por", "lo hizo", "lo quiere".
@@ -100,7 +100,7 @@ Los usuarios se crean a mano en el panel (Authentication → Users): no hay regi
 - Barra inferior para añadir rápido (para "Los dos", o para la persona del filtro activo); el botón
   de ajustes abre `TaskSheet` con detalles. Tocar una tarea la edita. **El círculo = hecha y se
   borra** (petición del usuario: sin historial ni pestaña de hechas), con un aviso "Deshacer" de
-  5 s (`restoreTask`). Filtro "Para Goyo/Bebe" (incluye las de los dos). Orden (`lib/order.ts`):
+  5 s (`restoreTask`). Filtro "Para Goyo/Bebé" (incluye las de los dos). Orden (`lib/order.ts`):
   vencidas, urgentes, por fecha límite, más nuevas.
 - Barra lateral: vencidas (ámbar) o número de pendientes. Distinto de las tareas **periódicas**
   de mantenimiento, que viven en `hogar`.

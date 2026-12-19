@@ -18,7 +18,7 @@
   /* Texto sobre fondo de acento (el blanco sobre este verde no llega al contraste mínimo). */
   --color-accent-ink: #062016;
   --color-danger: #ef4444;
-  /* Identidad de persona (core/lib/person.ts): morado (Goyo) y azul pastel (Bebe).
+  /* Identidad de persona (core/lib/person.ts): morado (Goyo) y azul pastel (Bebé).
      Separación validada también para daltonismo; van siempre con su etiqueta. */
   --color-me: #9d7bf5;
   --color-partner: #8ccbf7;

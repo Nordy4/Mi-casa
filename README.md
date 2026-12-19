@@ -1,6 +1,6 @@
 # Mi casa
 
-PWA para gestionar el hogar entre dos (Goyo y Bebe). Módulos:
+PWA para gestionar el hogar entre dos (Goyo y Bebé). Módulos:
 
 - **Lista de la compra** — por pasillos, con productos habituales y "al carro".
 - **Productos** — precio de cada producto en cada supermercado y recomendación de dónde comprarlo
