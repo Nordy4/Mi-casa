@@ -24,13 +24,18 @@ export function isPerson(v: unknown): v is Person {
 const KEY = 'mi-casa:person';
 const listeners = new Set<() => void>();
 
-export function getDevicePerson(): Person {
+/** La persona elegida en Ajustes, o null si nadie lo ha elegido todavía en este dispositivo. */
+export function getChosenPerson(): Person | null {
   try {
     const v = localStorage.getItem(KEY);
-    return isPerson(v) ? v : 'me';
+    return isPerson(v) ? v : null;
   } catch {
-    return 'me';
+    return null;
   }
+}
+
+export function getDevicePerson(): Person {
+  return getChosenPerson() ?? 'me';
 }
 
 export function setDevicePerson(p: Person): void {
@@ -42,11 +47,11 @@ export function setDevicePerson(p: Person): void {
   listeners.forEach((fn) => fn());
 }
 
-function subscribe(fn: () => void) {
+export function subscribeDevicePerson(fn: () => void) {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
 export function useDevicePerson(): Person {
-  return useSyncExternalStore(subscribe, getDevicePerson, () => 'me');
+  return useSyncExternalStore(subscribeDevicePerson, getDevicePerson, () => 'me');
 }

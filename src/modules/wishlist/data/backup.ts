@@ -23,6 +23,7 @@ export function parseWishlistExport(data: unknown): WishlistExport {
       room: isRoom(i.room) ? i.room : 'general',
       priority: isPriority(i.priority) ? i.priority : 'medium',
       wantedBy: isPerson(i.wantedBy) || i.wantedBy === 'both' ? i.wantedBy : 'both',
+      addedBy: isPerson(i.addedBy) ? i.addedBy : null,
       note: String(i.note ?? '').slice(0, 300),
       boughtAt: typeof i.boughtAt === 'string' ? i.boughtAt : null,
     })),

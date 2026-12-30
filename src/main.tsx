@@ -6,6 +6,7 @@ import '@fontsource-variable/space-grotesk';
 import './index.css';
 import { App } from './App';
 import { initDatabase } from '@/core/db/setup';
+import { startPush } from '@/core/push/push';
 import { startSync } from '@/core/sync/engine';
 import { startModuleTasks } from '@/core/lib/moduleTasks';
 import { consumeShareTarget } from '@/core/lib/shareTarget';
@@ -32,6 +33,7 @@ if (framed) {
     consumeShareTarget();
     startModuleTasks();
     startSync();
+    startPush();
     root.render(
       <StrictMode>
         <App />

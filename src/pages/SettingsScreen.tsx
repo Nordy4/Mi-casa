@@ -14,6 +14,7 @@ import {
 } from '@/core/db/backup';
 import { useSyncStatus } from '@/core/sync/hooks';
 import { SyncSection } from './SyncSection';
+import { NotificationsSection } from './NotificationsSection';
 import { PersonPicker } from '@/core/components/Person';
 import { setDevicePerson, useDevicePerson } from '@/core/lib/person';
 type Status = { kind: 'ok' | 'error'; text: string } | null;
@@ -54,6 +55,8 @@ export function SettingsScreen() {
         </section>
 
         <SyncSection />
+
+        <NotificationsSection />
 
         <section className="rounded-2xl border border-border/60 bg-surface p-4">
           <h2 className="font-semibold">Copia de seguridad</h2>
