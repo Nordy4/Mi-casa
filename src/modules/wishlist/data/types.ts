@@ -39,13 +39,15 @@ export interface WishItem {
   priority: Priority;
   wantedBy: WantedBy;
   note: string;
+  /** Quién lo añadió (para avisar a la otra persona). null o ausente = no se sabe. */
+  addedBy?: Person | null;
   /** Fecha (YYYY-MM-DD) en que se compró; null = pendiente. */
   boughtAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export type WishItemInput = Omit<WishItem, 'id' | 'boughtAt' | 'createdAt' | 'updatedAt'>;
+export type WishItemInput = Omit<WishItem, 'id' | 'addedBy' | 'boughtAt' | 'createdAt' | 'updatedAt'>;
 
 export interface WishlistExport {
   items: WishItem[];

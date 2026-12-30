@@ -41,6 +41,7 @@ src/
 │  ├─ types.ts           ModuleDefinition / ModuleData
 │  ├─ db/                Dexie 'mi-casa', setup (DB_VERSION), backup
 │  ├─ sync/              sincronización con Supabase
+│  ├─ push/              avisos: suscripción del dispositivo (push.ts) y cola de envío (outbox.ts)
 │  ├─ components/        Screen, Button, Sheet, Field, MoneyField, BottomTabs, WidgetCard,
 │  │                     Chips (ChipPicker/FilterChips), Person (PersonDot/PersonPicker)…
 │  └─ lib/               ids, format (centsToInput…), links, shareTarget, moduleTasks, person
@@ -79,6 +80,19 @@ días para que el plan gratuito no lo pause). Esquema aplicado con la migración
 `authenticated`). Hay conector MCP de Supabase: SQL con `apply_migration` (y refleja el cambio en
 `supabase/schema.sql`), funciones con `deploy_edge_function`; tras cambios, `get_advisors`.
 Los usuarios se crean a mano en el panel (Authentication → Users): no hay registro público.
+
+### Avisos (Web Push, `src/core/push/`)
+
+- Al añadir a la wishlist se avisa a los móviles de **la otra persona**; si no se sabe quién lo añadió
+  (`addedBy` null: nadie ha elegido persona en ese dispositivo) o no se entrega a ninguno, a **todos**.
+- `addItem` llama a `queueNotice(tabla, id)` en la misma transacción; el motor de sync envía la cola
+  **después** de subir. Editar, comprar, borrar e importar copias no avisan.
+- Edge Function `notify` (`supabase/functions/notify`): lee el registro ya sincronizado, redacta el
+  texto y envía. Para avisar de otro módulo: añade su tabla a `NOTICES` y llama a `queueNotice`.
+- `push_subscriptions`: un móvil por fila, con su `person`. `push_config`: claves VAPID, generadas
+  por la función la primera vez; solo las lee el servidor. Si se borran, hay que reactivar los avisos en cada móvil.
+- Se activa en Ajustes → Notificaciones. `public/push-sw.js` muestra el aviso y abre la wishlist. En
+  `npm run dev` no hay service worker: prueba con `npm run build` + `npm run preview`.
 
 ### Módulo Lista de la compra (`compra`)
 
@@ -136,7 +150,7 @@ Los usuarios se crean a mano en el panel (Authentication → Users): no hay regi
 
 - Ruta `/wishlist`. Tabla `wishlist_items`: `title`, `url` (opcional, '' = sin enlace), `imageUrl`,
   `site`, `priceCents` (o null), `room`, `priority` (`high`/`medium`/`low`), `wantedBy`
-  (`me`/`partner`/`both`), `note`, `boughtAt` (null = pendiente).
+  (`me`/`partner`/`both`), `note`, `addedBy` (quién lo añadió, o null), `boughtAt` (null = pendiente).
 - **Destino por defecto del menú Compartir** de Android (`shareTarget` sin `accepts`). Vista previa
   del enlace con `fetchLinkPreview` (solo con sesión).
 - Pestañas Pendiente/Comprado, filtro por estancia, total estimado. ✓ marca como comprado hoy.

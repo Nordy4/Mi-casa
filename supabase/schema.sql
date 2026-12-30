@@ -90,3 +90,48 @@ create policy "files: cambiar lo mío" on storage.objects for update to authenti
 drop policy if exists "files: borrar lo mío" on storage.objects;
 create policy "files: borrar lo mío" on storage.objects for delete to authenticated
   using (bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Avisos (Web Push). Una fila por móvil/navegador con los avisos activados. `person` es el ajuste
+-- "¿Quién usa este dispositivo?" (los dos comparten cuenta). La Edge Function `notify` envía a estas
+-- direcciones, por eso solo se admiten las de los servicios de push de los navegadores.
+create table if not exists public.push_subscriptions (
+  user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
+  endpoint   text        not null,
+  p256dh     text        not null,
+  auth       text        not null,
+  person     text        not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, endpoint)
+);
+
+alter table public.push_subscriptions drop constraint if exists push_subscriptions_shape;
+alter table public.push_subscriptions add constraint push_subscriptions_shape check (
+  person in ('me', 'partner')
+  and length(endpoint) <= 1024
+  and endpoint ~ '^https://([a-z0-9-]+\.)*(googleapis\.com|google\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)/'
+  and p256dh ~ '^[A-Za-z0-9_-]{80,100}$'
+  and auth ~ '^[A-Za-z0-9_-]{16,40}$'
+);
+
+alter table public.push_subscriptions enable row level security;
+
+drop policy if exists "push_subscriptions: solo el dueño" on public.push_subscriptions;
+create policy "push_subscriptions: solo el dueño" on public.push_subscriptions
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.push_subscriptions from anon;
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+
+-- Claves VAPID con las que se firman los avisos. Las genera la función `notify` la primera vez.
+-- Sin políticas a propósito: solo las lee el servidor (service_role), nunca la app.
+create table if not exists public.push_config (
+  id          boolean primary key default true check (id),
+  public_key  text not null,
+  private_key text not null
+);
+
+alter table public.push_config enable row level security;
+revoke all on public.push_config from public, anon, authenticated;
+grant select, insert on public.push_config to service_role;

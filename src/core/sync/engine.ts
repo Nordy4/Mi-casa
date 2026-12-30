@@ -1,5 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { db, metaTable, syncShadowTable } from '@/core/db/db';
+import { clearNotices, pendingNotices, sendNotices } from '@/core/push/outbox';
+import { disablePush } from '@/core/push/push';
 import { modules } from '@/modules/registry';
 import { onLocalChange, whileApplyingRemote } from './changes';
 import { SYNC_TABLE, supabase } from './client';
@@ -232,14 +234,21 @@ async function runSync(): Promise<void> {
     const userId = session.user.id;
     // Fotos primero: así un registro nunca llega a otro dispositivo antes que su archivo.
     await uploadPendingFiles(userId);
-    if (!(await metaTable().get(LAST_PULL_KEY))) await firstSync(userId);
-    else {
+    // Antes de subir: solo se avisa de lo que ya estará en la nube al terminar.
+    let notices: string[] = [];
+    if (!(await metaTable().get(LAST_PULL_KEY))) {
+      await firstSync(userId);
+      await clearNotices(); // lo de antes de iniciar sesión no es novedad para nadie
+    } else {
+      notices = await pendingNotices();
       await push(userId);
       await pull(userId);
     }
     const now = new Date().toISOString();
     await metaTable().put({ key: LAST_SYNC_KEY, value: now });
     setStatus({ state: 'idle', lastSyncAt: now, error: null });
+    // Un aviso que falla no estropea la sincronización: se reintenta en la siguiente.
+    await sendNotices(notices).catch((err: unknown) => console.error('[avisos]', err));
   } catch (err) {
     console.error('[sync]', err);
     setStatus({ state: 'error', error: errorText(err) });
@@ -266,7 +275,10 @@ export function syncNow(): Promise<void> {
 let debounce: ReturnType<typeof setTimeout> | undefined;
 function scheduleSync(delayMs = 2000) {
   clearTimeout(debounce);
-  debounce = setTimeout(() => void syncNow(), delayMs);
+  debounce = setTimeout(() => {
+    debounce = undefined;
+    void syncNow();
+  }, delayMs);
 }
 
 let started = false;
@@ -291,6 +303,8 @@ export function startSync() {
   window.addEventListener('online', () => scheduleSync(500));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') scheduleSync(500);
+    // Al salir con cambios sin subir, no esperar: Android puede congelar la app enseguida.
+    else if (debounce !== undefined) scheduleSync(0);
   });
   setInterval(() => {
     if (document.visibilityState === 'visible') void syncNow();
@@ -309,6 +323,7 @@ export async function signIn(email: string, password: string): Promise<void> {
 
 /** Cierra sesión. Los datos se quedan en este dispositivo; deja de sincronizar. */
 export async function signOut(): Promise<void> {
+  await disablePush().catch((err: unknown) => console.error('[avisos]', err)); // necesita la sesión
   await supabase.auth.signOut({ scope: 'local' });
   await syncShadowTable().clear();
   await metaTable().bulkDelete([LAST_PULL_KEY, LAST_SYNC_KEY]);

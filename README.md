@@ -28,7 +28,7 @@ npm run preview   # sirve dist/ (prueba de PWA/offline)
 3. Pon la URL y la clave *publishable* en `supabase.config.ts`, `vercel.json` y
    `.github/workflows/supabase-keepalive.yml`.
 4. Crea el usuario en Authentication → Users (no hay registro público) y despliega la Edge Function
-   `supabase/functions/link-preview`.
+   `supabase/functions/link-preview`, y otra llamada `notify` (avisos en el móvil) con `supabase/functions/notify`.
 
 Sin esto la app funciona igual, solo en el dispositivo.
 

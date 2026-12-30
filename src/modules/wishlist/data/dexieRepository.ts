@@ -1,6 +1,8 @@
-import { db } from '@/core/db/db';
+import { db, metaTable } from '@/core/db/db';
 import { newId, nowIso } from '@/core/lib/ids';
 import { safeHttpUrl } from '@/core/lib/links';
+import { getChosenPerson } from '@/core/lib/person';
+import { queueNotice } from '@/core/push/outbox';
 import type { WishlistRepository } from './repository';
 import type { WishItem, WishItemInput } from './types';
 
@@ -32,7 +34,12 @@ export const dexieWishlistRepository: WishlistRepository = {
 
   async addItem(input) {
     const now = nowIso();
-    await items().add({ id: newId(), ...cleanWish(input), boughtAt: null, createdAt: now, updatedAt: now });
+    const id = newId();
+    const wish = { id, ...cleanWish(input), addedBy: getChosenPerson(), boughtAt: null, createdAt: now, updatedAt: now };
+    await db.transaction('rw', items(), metaTable(), async () => {
+      await items().add(wish);
+      await queueNotice('wishlist_items', id);
+    });
   },
 
   async updateItem(id, input) {
